@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/erp-core",
+    "crates/erp-server",
+    "apps/desktop-mobile/src-tauri",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+authors = ["Chunjiang ERP Team"]

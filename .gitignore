@@ -1,0 +1,13 @@
+target/
+.env
+*.db
+*.db-wal
+*.db-shm
+cloud_data/
+__pycache__/
+
+# signing / secrets: never commit
+*.keystore
+*.jks
+keystore-password.txt
+secret.txt

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>财易开 · 威森科技</title>
+<style>
+  body { margin: 0; font-family: "PingFang SC", -apple-system, "Microsoft YaHei", sans-serif; background: #FAF9F6; height: 100vh; display: flex; align-items: center; justify-content: center; color: #26231F; }
+  .box { text-align: center; background: #FFF; padding: 28px 32px; border-radius: 20px; border: 1px solid #ECE8E0; box-shadow: 0 8px 24px rgba(45,38,28,0.06); max-width: 340px; width: 90%; }
+  h2 { font-size: 18px; margin: 0 0 8px; font-weight: 800; }
+  p { font-size: 13px; color: #6B655D; margin: 0; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>财易开 · 威森科技</h2>
+  <p id="status">正在加载新版暖白界面...</p>
+</div>
+<script>
+(async function boot() {
+  const SHELL_BUILD_VER = "v1.8.1-bento-pro-hotfix9";
+  const SHELL_KEY = "cjzp_shell_build_ver";
+  const CACHE_KEY = "cjzp_hot_ui_cache_v1";
+  const VER_KEY = "cjzp_running_ui_ver";
+  const statusEl = document.getElementById("status");
+
+  // 若刚安装了更新的原生壳子，先自动清掉旧版缓存，确保立刻进入新版内置界面
+  if (localStorage.getItem(SHELL_KEY) !== SHELL_BUILD_VER) {
+    localStorage.removeItem(CACHE_KEY);
+    localStorage.removeItem(VER_KEY);
+    localStorage.setItem(SHELL_KEY, SHELL_BUILD_VER);
+  }
+
+  let cloudBase = (localStorage.getItem("cjzp_cloud_origin") || "").replace(/\/$/, "");
+  if (cloudBase.includes("your-cloud-server.example.com:8787")) { cloudBase = cloudBase.replace("your-cloud-server.example.com:8787", "your-cloud-server.example.com"); localStorage.setItem("cjzp_cloud_origin", cloudBase); }
+  if (!cloudBase || cloudBase.includes("127.0.0.1") || cloudBase.includes("example.com")) { cloudBase = "http://your-cloud-server.example.com/YOUR_CLOUD_SECRET"; localStorage.setItem("cjzp_cloud_origin", cloudBase); }
+  if (cloudBase && !cloudBase.includes("example.com")) {
+    try {
+      const ctrl = new AbortController();
+      setTimeout(() => ctrl.abort(), 4000);
+      const vr = await fetch(cloudBase + "/api/v1/ui/version?_t=" + Date.now(), { signal: ctrl.signal });
+      if (vr.ok) {
+        const info = await vr.json();
+        if (info && info.updated_at && info.updated_at !== "initial" && info.has_hot_update !== false) {
+          const ctrl2 = new AbortController();
+          setTimeout(() => ctrl2.abort(), 15000);
+          const res = await fetch(cloudBase + "/?_t=" + Date.now(), { signal: ctrl2.signal });
+          if (res.ok) {
+            const html = await res.text();
+            if (html.includes("<!DOCTYPE html") || html.includes("<html")) {
+              localStorage.setItem(CACHE_KEY, html);
+              document.open(); document.write(html); document.close();
+              return;
+            }
+          }
+        }
+      }
+    } catch (e) {
+      statusEl.textContent = "正在进入本地内置新版界面...";
+    }
+  }
+
+  const cached = localStorage.getItem(CACHE_KEY);
+  if (cached) {
+    document.open(); document.write(cached); document.close();
+    return;
+  }
+  window.location.replace("./fallback_ui.html");
+})();
+</script>
+</body>
+</html>

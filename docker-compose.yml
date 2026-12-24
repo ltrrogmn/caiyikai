@@ -1,0 +1,15 @@
+services:
+  chunjiang-erp-cloud:
+    build: .
+    container_name: chunjiang-erp-cloud
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    volumes:
+      - ./cloud_data:/data
+      - ./ui:/app/ui
+    environment:
+      - ERP_DB_PATH=/data/chunjiang_erp.db
+      - ERP_BACKUP_DIR=/data/backups
+      - ERP_UI_DIR=/app/ui
+      - ERP_PORT=8787
